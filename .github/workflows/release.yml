@@ -1,0 +1,87 @@
+# Builds everything from the source in this repository. A tag like v3.4.0 also publishes a release
+# with exactly these files. No release is ever uploaded by hand.
+name: Build and release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths-ignore: ["**.md", "docs/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04 # an older system library, so the Linux program also runs on older systems
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the compiler named in rust-toolchain.toml
+        run: rustup toolchain install
+
+      - name: Build
+        run: ./rebuild_all.sh
+
+      - name: Check installing and uninstalling
+        run: ./tools/check_installer.sh
+
+      - name: Scan for viruses with ClamAV
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq clamav
+          sudo systemctl stop clamav-freshclam || true
+          sudo freshclam --quiet || sudo freshclam
+          clamscan --version
+          clamscan --detect-pua=yes --heuristic-alerts=yes --alert-broken=yes --recursive release | tee release-scan.txt
+
+      - name: SHA-256 sums
+        run: |
+          cd release
+          sha256sum * | tee SHA256SUMS.txt
+          { echo '```'; cat SHA256SUMS.txt; tail -n 12 ../release-scan.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: release/
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: release
+
+      - name: Sign where these files come from
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: |
+            release/YestersOptimizedPrisonArchitect
+            release/YestersOptimizedPrisonArchitect.exe
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          { cat "docs/releases/$TAG.md"; printf '\n### SHA-256\n\n```\n'; cat release/SHA256SUMS.txt; printf '```\n'; } > notes.md
+          gh release create "$TAG" release/* docs/media/comparison.mp4 --verify-tag --title "YestersOptimizedPrisonArchitect $TAG" --notes-file notes.md

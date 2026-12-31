@@ -1,0 +1,15 @@
+target/
+release/
+build/
+*.o
+*.lib
+*.res
+*.map
+__pycache__/
+
+# Built from the source by GitHub Actions, see Releases
+/YestersOptimizedPrisonArchitect
+/YestersOptimizedPrisonArchitect.exe
+/YestersOptimizedPrisonArchitect.desktop
+dll/glu32.dll
+dowser_bypass/dowser_bypass.exe
