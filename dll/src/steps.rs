@@ -14,6 +14,10 @@
 //! An overloaded game also simulates less time than has passed: a step covers 0.1 s at normal
 //! speed however long it took. The time that passes while a step is spread out is collected
 //! here, up to the 0.2 s per step that the game itself uses at its highest speed.
+//!
+//! Six systems inside a step (fog of war, light, weather, riot level and two timers) do not use
+//! the time of the step but the length of the last frame, because the game runs one step per
+//! frame. While a step runs, that clock shows the time of all frames since the previous step.
 
 use super::*;
 
@@ -21,6 +25,13 @@ const STACK_SIZE: usize = 8 << 20;
 /// What `yester_switch` puts on the stack: 8 registers, 10 vector registers, 3 stack limits.
 const SAVED: usize = 8 * 8 + 168 + 3 * 8;
 const NEVER: i64 = i64::MAX;
+/// Length of the last frame in seconds (f64), written once per frame.
+const FRAME_CLOCK: usize = 0xD57870;
+/// The fog of war: its update, its place in the prison, "is on" and the time it has collected.
+const FOG: usize = 0x75C070;
+const FOG_SYSTEM: usize = 0x15C0;
+const FOG_ON: usize = 0x60;
+const FOG_TIME: usize = 0x38;
 
 /// Counters that the step clears and then counts up again while it goes through the objects.
 /// The rest of the game must see the finished numbers of the previous step.
@@ -50,6 +61,10 @@ struct Step {
     world: usize,
     dt: f32,
     waiting: f32, // time that no step has covered yet
+    clock: f64,   // length of all frames since the previous step
+    fog: f64,     // the same as the fog of war counts it
+    next_clock: f64,
+    next_fog: f64,
     started: bool,
     running: bool,
     deadline: i64,
@@ -76,6 +91,10 @@ static mut STEP: Step = Step {
     world: 0,
     dt: 0.0,
     waiting: 0.0,
+    clock: 0.0,
+    fog: 0.0,
+    next_clock: 0.0,
+    next_fog: 0.0,
     started: false,
     running: false,
     deadline: 0,
@@ -206,7 +225,11 @@ unsafe fn continue_step(deadline: i64) {
     s.deadline = deadline;
     s.running = true;
     enter_simulation(s.world);
+    let clock = (EXE_BASE.load(Ordering::Relaxed) + FRAME_CLOCK) as *mut f64;
+    let frame = *clock;
+    *clock = s.clock;
     yester_switch(&raw mut STEP.main_rsp, s.own_rsp);
+    *clock = frame;
     let s = step();
     s.running = false;
     leave_simulation();
@@ -227,6 +250,23 @@ unsafe fn continue_step(deadline: i64) {
         s.split = s.slices > 1;
         step_ends(s.world, s.spent, end);
         glide::step_done(s.split);
+    }
+}
+
+/// What the fog of war adds for a frame of this length.
+fn fog_share(frame: f64) -> f64 {
+    if frame > 1.0 { 0.1 } else { frame.clamp(0.0, 0.1) }
+}
+
+/// The fog of war counts at most 0.1 s per call, which was one frame. The rest of the frames
+/// since the previous step is added here, or areas would stay visible for too long.
+unsafe fn fog_catches_up() {
+    let s = step();
+    let system = s.world + FOG_SYSTEM;
+    let rest = s.fog - fog_share(s.clock);
+    s.fog = 0.0;
+    if rest > 0.0 && *((system + FOG_ON) as *const u8) != 0 {
+        *((system + FOG_TIME) as *mut f64) += rest;
     }
 }
 
@@ -257,6 +297,9 @@ unsafe extern "C" fn reached(site: &Site) {
                     s.in_objects = true;
                 }
                 yester_switch(&raw mut STEP.own_rsp, s.main_rsp);
+            }
+            if site.target == EXE_BASE.load(Ordering::Relaxed) + FOG {
+                fog_catches_up();
             }
         }
     }
@@ -440,11 +483,16 @@ pub unsafe fn frame(world: usize, dt: f32) -> bool {
     glide::frame_begins(now);
     let longest = CFG.step_max_ms as f32 / 1000.0;
     s.waiting = (s.waiting + dt).min(longest.max(dt));
+    let frame = *((EXE_BASE.load(Ordering::Relaxed) + FRAME_CLOCK) as *const f64);
+    s.next_clock = (s.next_clock + frame.max(0.0)).min(1.0);
+    s.next_fog += fog_share(frame);
     if !s.started {
         s.thread = GetCurrentThreadId();
         s.world = world;
         s.dt = s.waiting;
         s.waiting = 0.0;
+        (s.clock, s.fog) = (s.next_clock, s.next_fog);
+        (s.next_clock, s.next_fog) = (0.0, 0.0);
         s.spent = 0;
         s.slices = 0;
         s.started = true;
