@@ -4,7 +4,7 @@ Everything here ran on a Steam Deck (4 cores, 8 threads, 16 GB) in desktop mode 
 
 ## Vanilla and YOPA v3.4
 
-Both sides of the [video](https://github.com/YesterMester/YestersOptimizedPrisonArchitect/releases/latest/download/comparison.mp4) come from these runs. "Vanilla" is the plain Steam game without any patch. Both versions start from the same copy of a save, get the same clicks and draw without vertical sync, so the frame rate is not capped. Both were filmed while they ran, which costs both a little speed.
+Both sides of the [video](VIDEO.md) come from these runs. "Vanilla" is the plain Steam game without any patch. Both versions start from the same copy of a save, get the same clicks and draw without vertical sync, so the frame rate is not capped. Both were filmed while they ran, which costs both a little speed.
 
 | Test | Vanilla | YOPA |
 | --- | ---: | ---: |

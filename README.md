@@ -2,9 +2,9 @@
 
 **A performance patch that makes Prison Architect run fast and smooth, even in huge prisons. For Windows and Steam Deck / Linux.**
 
-[![Vanilla and YOPA side by side](docs/media/comparison.webp)](https://github.com/YesterMester/YestersOptimizedPrisonArchitect/releases/latest/download/comparison.mp4)
+[![Vanilla and YOPA side by side](docs/media/comparison.webp)](docs/VIDEO.md)
 
-*Ran on Steam Deck (desktop mode - Proton). Works on Windows too. Biggest premade prison, same save, same clicks, FPS not capped. Left: vanilla. Right: with YOPA. [Watch the full video](https://github.com/YesterMester/YestersOptimizedPrisonArchitect/releases/latest/download/comparison.mp4).*
+*Ran on Steam Deck (desktop mode - Proton). Works on Windows too. Biggest premade prison, same save, same clicks, FPS not capped. Left: vanilla. Right: with YOPA. [Watch all five tests](docs/VIDEO.md) or [download the full video](https://github.com/YesterMester/YestersOptimizedPrisonArchitect/releases/latest/download/comparison.mp4).*
 
 ### [⬇ Download the latest version](https://github.com/YesterMester/YestersOptimizedPrisonArchitect/releases/latest)
 
