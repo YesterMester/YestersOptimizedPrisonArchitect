@@ -678,7 +678,7 @@ impl PatchConfig {
     }
 
     fn write_ini_bytes(&self, out: &mut ABuf<2048>) {
-        out.push(b"# YestersOptimizedPrisonArchitect v3.4\r\n");
+        out.push(b"# YestersOptimizedPrisonArchitect v3.4.1\r\n");
         out.push(b"# Compatible with Tyr's Prison Architect Community Patch (before or after):\r\n");
         out.push(b"# https://github.com/Tyr077/tyrs-prison-architect-community-patch\r\n\r\n");
         out.push(b"proton_fast_heap=");
@@ -1341,20 +1341,20 @@ unsafe extern "system" fn wnd_proc(hwnd: Hwnd, msg: u32, wparam: usize, lparam: 
             ID_APPLY => {
                 let dir = get_dir_from_edit();
                 let cfg = read_cfg_from_ui();
-                let cap = w_lit::<64>(b"YestersOptimizedPrisonArchitect v3.4");
+                let cap = w_lit::<64>(b"YestersOptimizedPrisonArchitect v3.4.1");
                 let applied = apply_patch(dir.as_slice(), &cfg);
                 if applied != Applied::No {
                     refresh_status(false);
                     let m = w_lit::<160>(if applied == Applied::Yes {
-                        b"v3.4 is installed. The first start takes about 15 seconds longer, every start after that is faster." as &[u8]
+                        b"v3.4.1 is installed. The first start takes about 15 seconds longer, every start after that is faster." as &[u8]
                     } else {
-                        b"v3.4 is installed, but the Paradox Launcher could not be replaced (is it running?). Everything else works."
+                        b"v3.4.1 is installed, but the Paradox Launcher could not be replaced (is it running?). Everything else works."
                     });
                     SetWindowTextW(H_MSG_LBL, m.as_ptr());
                     let pop = if UNDER_WINE {
-                        w_lit::<420>(b"YestersOptimizedPrisonArchitect v3.4 is installed.\r\n\r\nSteam Deck / Linux: the game's launch options in Steam must contain\r\nWINEDLLOVERRIDES=\"glu32=n,b\" %command%\r\n\r\nThe first start takes about 15 seconds longer, every start after that is faster.")
+                        w_lit::<420>(b"YestersOptimizedPrisonArchitect v3.4.1 is installed.\r\n\r\nSteam Deck / Linux: the game's launch options in Steam must contain\r\nWINEDLLOVERRIDES=\"glu32=n,b\" %command%\r\n\r\nThe first start takes about 15 seconds longer, every start after that is faster.")
                     } else {
-                        w_lit::<420>(b"YestersOptimizedPrisonArchitect v3.4 is installed.\r\n\r\nJust start Prison Architect from Steam as always.\r\n\r\nThe first start takes about 15 seconds longer, every start after that is faster.")
+                        w_lit::<420>(b"YestersOptimizedPrisonArchitect v3.4.1 is installed.\r\n\r\nJust start Prison Architect from Steam as always.\r\n\r\nThe first start takes about 15 seconds longer, every start after that is faster.")
                     };
                     MessageBoxW(hwnd, pop.as_ptr(), cap.as_ptr(), MB_OK | MB_ICONINFORMATION);
                 } else {
@@ -1511,7 +1511,7 @@ pub unsafe extern "system" fn WinMainCRTStartup() -> ! {
         FONT_TITLE = FONT_UI;
     }
 
-    let title = w_lit::<96>(b"YestersOptimizedPrisonArchitect v3.4");
+    let title = w_lit::<96>(b"YestersOptimizedPrisonArchitect v3.4.1");
     let style = (WS_OVERLAPPEDWINDOW & !WS_THICKFRAME & !WS_MAXIMIZEBOX) | WS_VISIBLE;
     let hwnd = CreateWindowExW(
         0,
@@ -1530,7 +1530,7 @@ pub unsafe extern "system" fn WinMainCRTStartup() -> ! {
     H_MAIN = hwnd;
 
     // Header
-    let h_title = create_ctrl(inst, hwnd, b"STATIC", b"YestersOptimizedPrisonArchitect v3.4", 0, 0, 16, 12, 740, 28, 0);
+    let h_title = create_ctrl(inst, hwnd, b"STATIC", b"YestersOptimizedPrisonArchitect v3.4.1", 0, 0, 16, 12, 740, 28, 0);
     set_font(h_title, FONT_TITLE);
     create_ctrl(
         inst,
@@ -1641,7 +1641,7 @@ pub unsafe extern "system" fn WinMainCRTStartup() -> ! {
         b"Early Frustum Cull (Shadows+ObjList+Sort)",
         b"Smart NavGraph Scan Pacing (-20% CPU / Smooth Load)",
         b"O(1) Room/Nearby + Fast Loading of Large Prisons",
-        b"Multi-Core Simulation + Smooth Movement (v3.4)",
+        b"Multi-Core Simulation + Smooth Movement (v3.4.1)",
     ];
     for i in 0..17 {
         // Two columns of eight, the last one below the first column.

@@ -6,12 +6,12 @@ manifest that says no administrator rights are needed. lld-link takes the result
 import struct
 import sys
 
-VERSION = (3, 4, 0, 0)
+VERSION = (3, 4, 1, 0)
 STRINGS = {
     "CompanyName": "YesterMester",
     "ProductName": "YestersOptimizedPrisonArchitect",
-    "ProductVersion": "3.4",
-    "FileVersion": "3.4",
+    "ProductVersion": "3.4.1",
+    "FileVersion": "3.4.1",
     "LegalCopyright": "MIT License - github.com/YesterMester/YestersOptimizedPrisonArchitect",
 }
 MANIFEST = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>

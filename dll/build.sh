@@ -24,6 +24,9 @@ rustc --target x86_64-pc-windows-gnullvm \
 CORE_RLIB="$(ls "$SYSROOT"/lib/rustlib/x86_64-pc-windows-gnullvm/lib/libcore-*.rlib | head -n 1)"
 CB_RLIB="$(ls "$SYSROOT"/lib/rustlib/x86_64-pc-windows-gnullvm/lib/libcompiler_builtins-*.rlib | head -n 1)"
 
+# Windows needs all functions of its glu32.dll, see src/glu.rs.
+REST=($(grep -oE '[0-9]+ glu[A-Za-z0-9]+' "$DIR/src/glu.rs" | sed 's/.* /\/EXPORT:/'))
+
 "$LLD_LINK" /DLL /NOIMPLIB /ENTRY:DllMain /SUBSYSTEM:WINDOWS /MACHINE:X64 /OPT:REF /OPT:ICF /Brepro \
   /EXPORT:gluUnProject \
   /EXPORT:gluBuild2DMipmaps \
@@ -31,6 +34,7 @@ CB_RLIB="$(ls "$SYSROOT"/lib/rustlib/x86_64-pc-windows-gnullvm/lib/libcompiler_b
   /EXPORT:gluPerspective \
   /EXPORT:gluOrtho2D \
   /EXPORT:gluErrorString \
+  "${REST[@]}" \
   "$DIR/yester_perf.o" \
   "$CORE_RLIB" \
   "$CB_RLIB" \

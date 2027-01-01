@@ -109,7 +109,7 @@ impl PatchConfig {
             self.worker_threads.to_string()
         };
         format!(
-            "# YestersOptimizedPrisonArchitect v3.4\n\
+            "# YestersOptimizedPrisonArchitect v3.4.1\n\
              # Compatible with Tyr's Prison Architect Community Patch (before or after):\n\
              # {TYRS_PATCH_URL}\n\n\
              proton_fast_heap={}\n\
@@ -470,7 +470,7 @@ fn apply_patch(dir: &Path, cfg: &PatchConfig) -> Result<String, String> {
     let launcher_note = apply_dowser_setting(dir, cfg.skip_launcher)?;
     let gl_note = apply_mesa_glthread_drirc(cfg.mesa_glthread);
     Ok(format!(
-        "v3.4 is installed in {}. The first start takes about 15 seconds longer, every start after that is faster. ({launcher_note}; {gl_note})",
+        "v3.4.1 is installed in {}. The first start takes about 15 seconds longer, every start after that is faster. ({launcher_note}; {gl_note})",
         dir.display()
     ))
 }
@@ -560,7 +560,7 @@ impl eframe::App for PatcherApp {
             egui::ScrollArea::vertical().show(ui, |ui| {
                 ui.heading("YestersOptimizedPrisonArchitect");
                 ui.label(
-                    egui::RichText::new("v3.4 — Multi-Core Simulation, Smooth Movement & Instant Startup")
+                    egui::RichText::new("v3.4.1 — Multi-Core Simulation, Smooth Movement & Instant Startup")
                         .weak()
                         .size(13.0),
                 );
@@ -1065,7 +1065,7 @@ fn run_cli(args: &[String]) -> i32 {
                 }
             }
             "--help" | "-h" => {
-                println!("YestersOptimizedPrisonArchitect v3.4");
+                println!("YestersOptimizedPrisonArchitect v3.4.1");
                 println!("Compatible with Tyr's Prison Architect Community Patch (recommended before or after):");
                 println!("  {TYRS_PATCH_URL}");
                 println!("Recommended Workshop mods: {OZONE_FIXES_URL} and (optional) {OZONE_EXTRAS_URL}\n");
@@ -1149,14 +1149,14 @@ fn main() -> eframe::Result<()> {
     let initial_dir = find_pa_dir();
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_title("YestersOptimizedPrisonArchitect v3.4")
+            .with_title("YestersOptimizedPrisonArchitect v3.4.1")
             .with_inner_size([720.0, 680.0])
             .with_min_inner_size([600.0, 520.0]),
         ..Default::default()
     };
 
     eframe::run_native(
-        "YestersOptimizedPrisonArchitect v3.4",
+        "YestersOptimizedPrisonArchitect v3.4.1",
         options,
         Box::new(move |_cc| Ok(Box::new(PatcherApp::new(initial_dir)))),
     )

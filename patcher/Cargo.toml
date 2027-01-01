@@ -1,6 +1,6 @@
 [package]
 name = "yesters-pa-perf-patcher"
-version = "3.4.0"
+version = "3.4.1"
 edition = "2024"
 description = "YestersOptimizedPrisonArchitect — High-FPS Engine & Instant Startup Patcher for Prison Architect"
 

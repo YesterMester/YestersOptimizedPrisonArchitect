@@ -11,6 +11,7 @@ mod sector_graph;
 mod scripts;
 mod steps;
 mod glide;
+mod glu;
 mod playback;
 mod lookups;
 mod prepare;
@@ -7813,7 +7814,7 @@ unsafe fn init_all_patches() {
     EXE_BASE.store(base, Ordering::Relaxed);
 
     let mut log = LogBuf::new();
-    log.push_bytes(b"=== YestersOptimizedPrisonArchitect v3.4 ===\n");
+    log.push_bytes(b"=== YestersOptimizedPrisonArchitect v3.4.1 ===\n");
     log.push_bytes(b"Compatible with Tyr's Prison Architect Community Patch (before or after)\n");
 
     let has_ini = load_config();
